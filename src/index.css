@@ -12,3 +12,45 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Hide stock notifications and low stock warnings */
+[class*="stock"],
+[class*="inventory"],
+[class*="quantity-warning"],
+[class*="low-stock"],
+.text-orange-600[title*="stock"],
+.text-yellow-600[title*="stock"],
+.bg-orange-100,
+.bg-yellow-100,
+[data-testid*="stock"],
+[data-quantity*="left"],
+div:has-text("left in stock"),
+span:has-text("Only"),
+div:has-text("Only"),
+span:has-text("stock") {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Additional specific selectors for stock notifications */
+.alert-stock,
+.notification-stock,
+.warning-stock,
+.stock-availability,
+.low-stock-alert,
+.inventory-warning {
+  display: none !important;
+}
+
+/* Hide any elements containing "stock" text */
+*:has-text("stock") {
+  display: none !important;
+}
+
+/* More specific hiding for stock-related elements */
+div[class*="bg-orange-50"],
+div[class*="bg-yellow-50"],
+div[class*="border-orange-200"],
+div[class*="border-yellow-200"] {
+  display: none !important;
+}

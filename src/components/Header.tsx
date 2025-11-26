@@ -1,10 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Search, User, Heart, ShoppingCart, Menu, X, ChevronDown, Shield } from 'lucide-react';
+import { ShoppingBag, Search, User, Heart, ShoppingCart, Menu, X, ChevronDown } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 const Header: React.FC = () => {
-  const { cart, user, setCartOpen, setMobileMenuOpen, isMobileMenuOpen, isAdmin } = useStore();
+  const { cart, user, setCartOpen, setMobileMenuOpen, isMobileMenuOpen } = useStore();
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
 
@@ -73,17 +73,7 @@ const Header: React.FC = () => {
               </Link>
             )}
 
-            {/* Admin Link */}
-            {user && (
-              <Link
-                to={isAdmin ? "/admin" : "/admin-access"}
-                className="p-2 text-gray-600 hover:text-gray-900 transition-colors social-icon-hover"
-                aria-label={isAdmin ? "Admin Panel" : "Admin Access"}
-                title={isAdmin ? "Admin Panel" : "Admin Access"}
-              >
-                <Shield className="h-5 w-5" />
-              </Link>
-            )}
+            
 
             {/* Wishlist */}
             <Link

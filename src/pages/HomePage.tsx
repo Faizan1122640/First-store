@@ -3,39 +3,71 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Star } from 'lucide-react';
 import HeroBanner from '../components/HeroBanner';
 import ProductCard from '../components/ProductCard';
-import NewUserPopup from '../components/NewUserPopup';
 import { useStore } from '../store/useStore';
-import { products } from '../data/mockData';
+import { listPaginated } from '../lib/supabase';
 
 const HomePage: React.FC = () => {
-  const [showNewUserPopup, setShowNewUserPopup] = useState(false);
-  const { setProducts } = useStore();
+  
+  const { } = useStore();
+  const [newArrivals, setNewArrivals] = useState<any[]>([]);
+  const [featured, setFeatured] = useState<any[]>([]);
 
   useEffect(() => {
-    // Initialize products in store
-    setProducts(products);
-    
-    // Show new user popup after 3 seconds
-    const timer = setTimeout(() => {
-      setShowNewUserPopup(true);
-    }, 3000);
-
-    return () => clearTimeout(timer);
-  }, [setProducts]);
-
-  const newArrivals = products.filter(p => p.isNew).slice(0, 4);
-  const bestsellers = products.filter(p => p.isBestseller).slice(0, 4);
+    let active = true;
+    (async () => {
+      try {
+        const { items: latest } = await listPaginated<any>({
+          table: 'products',
+          page: 1,
+          pageSize: 8,
+          select: 'id,name,description,price,original_price,images,colors,sizes,created_at',
+          orderBy: 'created_at',
+          ascending: false,
+        });
+        const { items: feat } = await listPaginated<any>({
+          table: 'products',
+          page: 1,
+          pageSize: 8,
+          select: 'id,name,description,price,original_price,images,colors,sizes,featured,created_at',
+          filters: [{ column: 'featured', op: 'eq', value: true }],
+          orderBy: 'created_at',
+          ascending: false,
+        });
+        if (!active) return;
+        const mapProduct = (p: any) => ({
+          id: p.id,
+          name: p.name,
+          description: p.description || '',
+          price: p.price,
+          originalPrice: p.original_price ?? undefined,
+          images: Array.isArray(p.images) ? p.images : [],
+          sizes: Array.isArray(p.sizes) ? p.sizes : [],
+          colors: Array.isArray(p.colors) ? p.colors : [],
+          category: '',
+          brand: '',
+          rating: 0,
+          reviewCount: 0,
+          isNew: true,
+          isBestseller: false,
+          inStock: true,
+          createdAt: p.created_at ? new Date(p.created_at) : undefined,
+          features: [],
+        });
+        setNewArrivals((latest || []).map(mapProduct));
+        setFeatured((feat || []).map(mapProduct));
+      } catch (e) {
+        // silently fail UI sections
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   return (
     <div className="min-h-screen bg-white">
       {/* Hero Banner */}
       <HeroBanner />
 
-      {/* New User Popup */}
-      <NewUserPopup 
-        isOpen={showNewUserPopup} 
-        onClose={() => setShowNewUserPopup(false)} 
-      />
+      
 
       {/* New Arrivals Section */}
       <section className="py-16 px-4 sm:px-6 lg:px-8">
@@ -74,7 +106,7 @@ const HomePage: React.FC = () => {
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {bestsellers.map((product) => (
+            {featured.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

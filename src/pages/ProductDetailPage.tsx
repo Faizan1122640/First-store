@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Star, ChevronLeft, ChevronRight, Ruler, Truck, Shield, RefreshCw } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { Product, Review } from '../types';
-import { products, reviews as mockReviews } from '../data/mockData';
+import { Product } from '../types';
+import { getSupabase } from '../lib/supabase';
 
 const ProductDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,12 +18,42 @@ const ProductDetailPage: React.FC = () => {
   const [isInWishlist, setIsInWishlist] = useState(false);
 
   useEffect(() => {
-    const foundProduct = products.find(p => p.id === id);
-    if (foundProduct) {
-      setProduct(foundProduct);
-      setSelectedColor(foundProduct.colors[0]);
-      setSelectedSize(foundProduct.sizes[0]);
-    }
+    let active = true;
+    (async () => {
+      try {
+        const supabase = getSupabase();
+        const { data, error } = await supabase
+          .from('products')
+          .select('id,name,description,price,original_price,images,colors,sizes,created_at')
+          .eq('id', id)
+          .maybeSingle();
+        if (error || !data) return;
+        const p: Product = {
+          id: data.id,
+          name: data.name,
+          description: data.description || '',
+          price: data.price,
+          originalPrice: data.original_price ?? undefined,
+          images: Array.isArray(data.images) ? data.images : [],
+          sizes: Array.isArray(data.sizes) ? data.sizes : [],
+          colors: Array.isArray(data.colors) ? data.colors : [],
+          category: '',
+          brand: '',
+          rating: 0,
+          reviewCount: 0,
+          inStock: true,
+          createdAt: data.created_at ? new Date(data.created_at) : undefined,
+          features: [],
+        };
+        if (!active) return;
+        setProduct(p);
+        setSelectedColor(p.colors[0] || '');
+        setSelectedSize(p.sizes[0] || '');
+      } catch (_) {
+        // swallow error
+      }
+    })();
+    return () => { active = false; };
   }, [id]);
 
   useEffect(() => {
@@ -45,10 +75,8 @@ const ProductDetailPage: React.FC = () => {
     );
   }
 
-  const productReviews = mockReviews.filter(r => r.productId === product.id);
-  const averageRating = productReviews.length > 0 
-    ? productReviews.reduce((sum, r) => sum + r.rating, 0) / productReviews.length 
-    : 0;
+  const productReviews: any[] = [];
+  const averageRating = 0;
 
   const currentPrice = product.originalPrice || product.price;
 

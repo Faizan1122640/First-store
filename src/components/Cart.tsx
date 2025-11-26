@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Minus, ShoppingBag, CreditCard } from 'lucide-react';
+import { X, Plus, Minus, ShoppingBag, CreditCard, Package, Heart, ArrowRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 interface CartProps {
@@ -58,10 +58,17 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
                 <p className="text-gray-500 mb-6">Add some items to get started</p>
                 <button
                   onClick={onClose}
-                  className="bg-gray-900 text-white px-6 py-2 hover:bg-gray-800 transition-colors"
+                  className="bg-gray-900 text-white px-6 py-2 hover:bg-gray-800 transition-colors mb-3"
                 >
-                  Continue Shopping
+                  Start Shopping
                 </button>
+                <div className="space-y-2">
+                  <button className="text-sm text-gray-600 hover:text-gray-900 flex items-center justify-center space-x-1 mx-auto">
+                    <Package className="h-4 w-4" />
+                    <span>Browse Featured Products</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="space-y-6">
@@ -76,9 +83,10 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
                       
                       <div className="flex-1">
                         <h3 className="text-sm font-medium text-gray-900">{item.product.name}</h3>
-                        <p className="text-sm text-gray-500 mb-2">
+                        <p className="text-sm text-gray-500 mb-1">
                           {item.selectedColor} / Size {item.selectedSize}
                         </p>
+                        <p className="text-xs text-green-600 font-medium">In Stock</p>
                         
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-2">
@@ -99,6 +107,9 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
                           
                           <div className="text-right">
                             <p className="text-sm font-medium text-gray-900">${item.product.price * item.quantity}</p>
+                            <button className="text-xs text-red-600 hover:text-red-800 mt-1">
+                              Remove
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -156,6 +167,13 @@ const Cart: React.FC<CartProps> = ({ isOpen, onClose }) => {
               >
                 Continue Shopping
               </button>
+
+              <div className="mt-4 pt-4 border-t border-gray-200">
+                <button className="w-full flex items-center justify-center space-x-2 text-gray-600 hover:text-red-600 transition-colors py-2">
+                  <Heart className="h-4 w-4" />
+                  <span>Save Cart for Later</span>
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -3,10 +3,9 @@ import { Link } from 'react-router-dom';
 import { User, Package, Heart, MapPin, CreditCard, Settings, LogOut, ChevronRight, Clock, CheckCircle, Truck } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { getSupabase, hasSupabaseEnv } from '../lib/supabase';
-import UltraSimpleAdmin from '../components/Admin/UltraSimpleAdmin';
 
 const AccountPage: React.FC = () => {
-  const { user, setUser, orders, setIsAdmin } = useStore();
+  const { user, setUser, orders } = useStore();
   const [activeTab, setActiveTab] = useState('orders');
 
   const handleLogout = async () => {
@@ -84,10 +83,7 @@ const AccountPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* ULTRA SIMPLE ADMIN SOLUTION - WORKS EVERY TIME */}
-              <div className="mb-6">
-                <UltraSimpleAdmin />
-              </div>
+              
 
               <nav className="space-y-2">
                 <button

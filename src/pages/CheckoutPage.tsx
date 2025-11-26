@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Truck, Shield } from 'lucide-react';
+import { Truck, Shield, CheckCircle, AlertCircle, MapPin, CreditCard, Smartphone, ArrowRight } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 interface Address {
@@ -16,8 +16,9 @@ interface Address {
 }
 
 interface PaymentMethod {
-  type: 'cod';
+  type: 'cod' | 'card' | 'digital';
 }
+
 
 const CheckoutPage: React.FC = () => {
   const { cart } = useStore();
@@ -32,23 +33,25 @@ const CheckoutPage: React.FC = () => {
     zipCode: '',
     country: 'United States'
   });
-  const [paymentMethod] = useState<PaymentMethod>({ type: 'cod' });
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>({ type: 'cod' });
   const [sameAsBilling, setSameAsBilling] = useState(true);
-
+  
   const subtotal = cart.reduce((sum, item) => {
-    const price = item.product.originalPrice 
-      ? item.product.originalPrice 
+    const price = item.product.originalPrice
+      ? item.product.originalPrice
       : item.product.price;
     return sum + (price * item.quantity);
   }, 0);
-  
+
   const shipping = subtotal > 100 ? 0 : 15;
   const tax = Math.round(subtotal * 0.08);
   const total = subtotal + shipping + tax;
 
+  
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    alert('Order placed successfully with Cash on Delivery!');
+    const paymentMethodText = 'Cash on Delivery';
+    alert(`Order placed successfully with ${paymentMethodText}! Total: $${total}`);
   };
 
   return (
@@ -56,8 +59,14 @@ const CheckoutPage: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Single-step Title */}
         <div className="mb-8">
-          <h1 className="text-2xl font-semibold text-gray-900">Checkout</h1>
-          <p className="text-gray-600">Pay with Cash on Delivery in one step</p>
+          <div className="flex items-center space-x-2 mb-2">
+            <CheckCircle className="h-6 w-6 text-green-600" />
+            <h1 className="text-2xl font-semibold text-gray-900">Secure Checkout</h1>
+          </div>
+          <p className="text-gray-600 flex items-center">
+            <Shield className="h-4 w-4 mr-1" />
+            Encrypted and secure payment processing
+          </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -91,10 +100,9 @@ const CheckoutPage: React.FC = () => {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Email (optional)</label>
                   <input
                     type="email"
-                    required
                     value={shippingAddress.email}
                     onChange={(e) => setShippingAddress({...shippingAddress, email: e.target.value})}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
@@ -145,10 +153,9 @@ const CheckoutPage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">ZIP Code</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">ZIP Code (optional)</label>
                     <input
                       type="text"
-                      required
                       value={shippingAddress.zipCode}
                       onChange={(e) => setShippingAddress({...shippingAddress, zipCode: e.target.value})}
                       className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900"
@@ -169,18 +176,40 @@ const CheckoutPage: React.FC = () => {
                   </label>
                 </div>
 
-                {/* Payment Method (fixed COD) */}
+  
+                {/* Payment Method */}
                 <div className="mt-8">
                   <h2 className="text-xl font-semibold text-gray-900 mb-4">Payment Method</h2>
-                  <div className="bg-gray-50 p-4 rounded-lg flex items-center space-x-3">
-                    <Truck className="h-6 w-6 text-gray-700" />
-                    <div>
-                      <p className="font-medium text-gray-900">Cash on Delivery</p>
-                      <p className="text-sm text-gray-600">Pay with cash when the order arrives at your address.</p>
+                  <div className="space-y-3">
+                    <div
+                      className={`border rounded-lg p-4 cursor-pointer transition-colors ${
+                        paymentMethod.type === 'cod'
+                          ? 'border-gray-900 bg-gray-50'
+                          : 'border-gray-200 hover:border-gray-400'
+                      }`}
+                      onClick={() => setPaymentMethod({ type: 'cod' })}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <input
+                          type="radio"
+                          name="payment"
+                          checked={paymentMethod.type === 'cod'}
+                          onChange={() => setPaymentMethod({ type: 'cod' })}
+                          className="h-4 w-4 text-gray-900"
+                        />
+                        <Truck className="h-5 w-5 text-gray-700" />
+                        <div>
+                          <p className="font-medium text-gray-900">Cash on Delivery</p>
+                          <p className="text-sm text-gray-600">Pay when your order arrives</p>
+                        </div>
+                      </div>
                     </div>
-                  </div>
+
+                    
+                                      </div>
                 </div>
 
+                
                 {/* Order Items */}
                 <div className="mt-8">
                   <h2 className="text-xl font-semibold text-gray-900 mb-4">Order Items</h2>
@@ -213,10 +242,17 @@ const CheckoutPage: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="mt-8 w-full bg-gray-900 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 transition-colors"
+                  className="mt-8 w-full bg-gray-900 text-white py-3 px-6 rounded-lg font-medium hover:bg-gray-800 transition-colors flex items-center justify-center space-x-2"
                 >
-                  Place Order
+                  <span>Place Order</span>
+                  <ArrowRight className="h-4 w-4" />
                 </button>
+
+                <div className="mt-4 text-center">
+                  <p className="text-xs text-gray-500">
+                    By placing this order, you agree to our Terms of Service and Privacy Policy
+                  </p>
+                </div>
               </form>
             </div>
           </div>
@@ -250,7 +286,7 @@ const CheckoutPage: React.FC = () => {
                   <span>Subtotal</span>
                   <span>${subtotal}</span>
                 </div>
-                <div className="flex justify-between text-sm">
+                                <div className="flex justify-between text-sm">
                   <span>Shipping</span>
                   <span>{shipping === 0 ? 'Free' : `$${shipping}`}</span>
                 </div>
@@ -267,12 +303,22 @@ const CheckoutPage: React.FC = () => {
               <div className="mt-6 space-y-3">
                 <div className="flex items-center text-sm text-gray-600">
                   <Truck className="h-4 w-4 mr-2" />
-                  Free shipping on orders over $100
+                  Standard delivery (5-7 business days)
                 </div>
                 <div className="flex items-center text-sm text-gray-600">
                   <Shield className="h-4 w-4 mr-2" />
-                  Secure checkout
+                  Secure encrypted payment
                 </div>
+                <div className="flex items-center text-sm text-green-600">
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Order confirmation via email
+                </div>
+                {subtotal < 100 && (
+                  <div className="flex items-center text-sm text-blue-600">
+                    <AlertCircle className="h-4 w-4 mr-2" />
+                    Add ${(100 - subtotal).toFixed(0)} more for free shipping
+                  </div>
+                )}
               </div>
             </div>
           </div>

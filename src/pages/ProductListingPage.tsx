@@ -4,10 +4,13 @@ import { Filter, X, ChevronDown } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { useStore } from '../store/useStore';
 import { Product } from '../types';
+import { listPaginated } from '../lib/supabase';
 
 const ProductListingPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { products, searchQuery: storeSearchQuery, setSearchQuery } = useStore();
+  const { searchQuery: storeSearchQuery, setSearchQuery } = useStore();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categoriesMap, setCategoriesMap] = useState<Record<string, { name: string; slug: string }>>({});
   
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedColors, setSelectedColors] = useState<string[]>([]);
@@ -26,6 +29,58 @@ const ProductListingPage: React.FC = () => {
       setSearchQuery(search);
     }
   }, [searchParams, setSearchQuery]);
+
+  // Fetch products & categories from Supabase
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const { items: cats } = await listPaginated<any>({
+          table: 'categories',
+          page: 1,
+          pageSize: 100,
+          select: 'id,name,slug',
+          orderBy: 'created_at',
+          ascending: false,
+        });
+        const cmap: Record<string, { name: string; slug: string }> = {};
+        (cats || []).forEach((c: any) => { cmap[c.id] = { name: c.name, slug: c.slug }; });
+        const { items: rows } = await listPaginated<any>({
+          table: 'products',
+          page: 1,
+          pageSize: 100,
+          select: 'id,name,description,price,original_price,images,colors,sizes,category_id,quantity,created_at,featured,status',
+          orderBy: 'created_at',
+          ascending: false,
+        });
+        const mapped: Product[] = (rows || []).map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          description: p.description || '',
+          price: p.price,
+          originalPrice: p.original_price ?? undefined,
+          images: Array.isArray(p.images) ? p.images : [],
+          sizes: Array.isArray(p.sizes) ? p.sizes : [],
+          colors: Array.isArray(p.colors) ? p.colors : [],
+          category: p.category_id && cmap[p.category_id] ? cmap[p.category_id].name : '',
+          brand: '',
+          rating: 0,
+          reviewCount: 0,
+          isNew: !!p.created_at && (Date.now() - new Date(p.created_at).getTime()) / (1000*60*60*24) <= 30,
+          isBestseller: !!p.featured,
+          inStock: (p.quantity ?? 0) > 0,
+          createdAt: p.created_at ? new Date(p.created_at) : undefined,
+          features: [],
+        }));
+        if (!active) return;
+        setCategoriesMap(cmap);
+        setProducts(mapped);
+      } catch (_) {
+        // ignore
+      }
+    })();
+    return () => { active = false; };
+  }, []);
 
   // Get unique colors from products
   const availableColors = useMemo(() => {

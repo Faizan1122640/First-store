@@ -6,7 +6,6 @@ interface AppState {
   user: User | null;
   isAuthenticated: boolean;
   authLoading?: boolean;
-  isAdmin: boolean;
 
   // Cart state
   cart: CartItem[];
@@ -29,7 +28,6 @@ interface AppState {
   // Actions
   setUser: (user: User | null) => void;
   setAuthLoading: (loading: boolean) => void;
-  setIsAdmin: (isAdmin: boolean) => void;
   addToCart: (product: Product, quantity: number, size: string, color: string) => void;
   removeFromCart: (itemId: string) => void;
   updateCartQuantity: (itemId: string, quantity: number) => void;
@@ -52,7 +50,6 @@ export const useStore = create<AppState>((set, get) => ({
   user: null,
   isAuthenticated: false,
   authLoading: false,
-  isAdmin: false,
   cart: [],
   cartOpen: false,
   products: [],
@@ -67,7 +64,6 @@ export const useStore = create<AppState>((set, get) => ({
   // Actions
   setUser: (user) => set({ user, isAuthenticated: !!user }),
   setAuthLoading: (loading) => set({ authLoading: loading }),
-  setIsAdmin: (isAdmin) => set({ isAdmin }),
   
   addToCart: (product, quantity, size, color) => {
     const { cart } = get();
